@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import type { GraphqlDiscovery } from '../../src/client/discover.ts';
+import { createGraphqlService, graphqlServiceConnection } from '../../src/document/graphql-services.ts';
+import { toGraphqlHost } from '../../src/mdns/browse.ts';
+import { createGraphqlServiceTracker } from '../../src/mdns/watch-services.ts';
+
+describe('createGraphqlServiceTracker', () => {
+  it('reports each service keyed by instance and name, and reports it down when the host leaves', async () => {
+    const host = toGraphqlHost({
+      name: 'Ethos on nas',
+      host: 'nas.local',
+      port: 3000,
+      addresses: ['10.0.0.2'],
+      txt: {},
+    });
+    const service = createGraphqlService({ name: 'io.github.cubicecho.ethos.nas/api', endpoint: { url: '/graphql' } });
+    const discovery: GraphqlDiscovery = {
+      documentUrl: host.documentUrl,
+      document: { specVersion: '1.0', services: [service] },
+      services: [{ service, connection: graphqlServiceConnection(service, host.documentUrl) }],
+      failures: [],
+    };
+    const events: string[] = [];
+    const tracker = createGraphqlServiceTracker(
+      {
+        onUp: (found) => events.push(`up ${found.key} ${found.connection.url}`),
+        onDown: (found) => events.push(`down ${found.key}`),
+      },
+      async () => discovery,
+    );
+    await tracker.hostUp(host);
+    tracker.hostDown(host);
+    expect(events).toEqual([
+      'up Ethos on nas/io.github.cubicecho.ethos.nas/api http://10.0.0.2:3000/graphql',
+      'down Ethos on nas/io.github.cubicecho.ethos.nas/api',
+    ]);
+  });
+});

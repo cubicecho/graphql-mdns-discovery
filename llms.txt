@@ -1,0 +1,81 @@
+# @cubicecho/graphql-mdns-discovery
+
+> Advertise and discover GraphQL APIs: a public services document at /.well-known/graphql-services.json, serving it over HTTP, and finding hosts on a LAN as _graphql._tcp over mDNS.
+
+A host lists its GraphQL APIs in a public document at `/.well-known/graphql-services.json`, giving each one's endpoint, subscription transport, SDL location and the headers a client must supply (never their values). This package builds, validates and serves that document, and on the client side reads it, bounded in time and size, with each entry checked on its own. LAN advertising and browsing as `_graphql._tcp` is the separate `@cubicecho/graphql-mdns-discovery/mdns` export.
+
+It is built on `@cubicecho/discovery-core`, as `@cubicecho/mcp-discovery` is, so an app can use both: they serve different paths, advertise different service types, share one mDNS responder, and export different names. The shared errors and defaults are re-exported here.
+
+Requires Node >=22, with `zod` >=4.1 as a peer dependency. ESM only.
+Full prose, worked examples and the reasoning behind each seam are in README.md; this file is the index.
+
+## Exports
+
+### discover
+
+Reading a host's GraphQL services document, bounded in time and size, with each service checked on its own.
+
+- `DiscoveredGraphqlService` (type) — A service found in a document, with how to reach it.
+- `discoverGraphql` — Discovers the GraphQL APIs a host advertises, from its `/.well-known/graphql-services.json`.
+- `discoverGraphqlDocument` — Discovers the GraphQL APIs a document lists, wherever it is served (e.g.
+- `fetchGraphqlServicesDocument` — Fetches a GraphQL services document and checks its envelope.
+- `GraphqlDiscovery` (type) — What a read of one document found.
+- `GraphqlDiscoveryFailure` (type) — A document entry that could not be read.
+
+### consts
+
+- `DEFAULT_GRAPHQL_PATH` — The endpoint path assumed when an mDNS record names none, and advertised when none is given.
+- `GRAPHQL_SERVICES_MEDIA_TYPE` — Media type of a GraphQL services document.
+- `GRAPHQL_SERVICES_WELL_KNOWN_PATH` — Where a host serves its GraphQL services document (RFC 8615).
+
+### graphql-services
+
+The GraphQL services document: what a host lists at `/.well-known/graphql-services.json`.
+
+- `createGraphqlService` — Builds one service, validating it.
+- `createGraphqlServicesDocument` — Builds a GraphQL services document, adding its `specVersion` and validating the result.
+- `GRAPHQL_SERVICES_SPEC_VERSION` — The `specVersion` this package writes.
+- `GraphqlEndpoint` (type) — Where a service takes queries and mutations.
+- `GraphqlHeader` (type) — A header a client sends with every request; never its value.
+- `GraphqlMethod` — The HTTP methods a GraphQL endpoint can take queries on.
+- `GraphqlService` (type) — One GraphQL API a host serves.
+- `GraphqlServiceConnection` (type) — How to reach a service: absolute URLs, and the headers the caller must supply.
+- `GraphqlServiceDraft` (type) — A service as a middleware's builder returns it: the endpoint may be left out, and is then the advertised path.
+- `GraphqlServiceFields` (type) — What `createGraphqlService` takes.
+- `GraphqlServicesDocument` (type) — A GraphQL services document with every service valid, as a host builds it.
+- `GraphqlServicesEnvelope` (type) — A document as read from the network: the envelope valid, the services not yet checked.
+- `GraphqlSubscriptions` (type) — Where a service takes subscriptions, and over which protocol.
+- `graphqlEndpointSchema` — Where queries and mutations go.
+- `graphqlHeaderSchema` — A header a client sends with every request; the value is never in the document.
+- `graphqlServiceConnection` — How to connect to a service, with every URL made absolute.
+- `graphqlServiceSchema` — One GraphQL API a host serves.
+- `graphqlServicesDocumentSchema` — The envelope of a GraphQL services document.
+- `graphqlSubscriptionsSchema` — Where subscriptions go, and over which protocol.
+- `parseGraphqlService` — Validates one service from a document.
+- `parseGraphqlServicesDocument` — Validates a whole document, every service included.
+- `parseGraphqlServicesEnvelope` — Validates a document's envelope, leaving its services to be read one by one.
+- `SubscriptionProtocol` — The subscription transports a service can offer.
+
+### graphql-discovery-middleware
+
+Serving a host's GraphQL services document at `/.well-known/graphql-services.json`.
+
+- `AdvertisedGraphqlApi` (type) — One GraphQL API a host advertises.
+- `GraphqlApiSource` (type) — Lists the APIs to advertise, asked per request so it can follow config changes.
+- `GraphqlServiceContext` (type) — What a service builder is told about the request it answers.
+- `graphqlDiscoveryMiddleware` — Middleware that serves `/.well-known/graphql-services.json` and passes every other request to `next`.
+- `graphqlServicesHandler` — A handler that serves a GraphQL services document, for routing it yourself.
+
+### from @cubicecho/discovery-core
+
+Re-exported unchanged; documented in that package's llms.txt.
+
+- `DiscoveryError`
+- `DocumentFetchError`
+- `FETCH_DEFAULTS`
+- `FetchOptions` (type)
+- `FetchSettings` (type)
+- `hostSlug`
+- `InvalidDocumentError`
+- `SERVE_DEFAULTS`
+- `ServeSettings` (type)
