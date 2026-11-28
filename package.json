@@ -1,6 +1,6 @@
 {
   "name": "@cubicecho/graphql-mdns-discovery",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Advertise and discover GraphQL APIs: a public services document at /.well-known/graphql-services.json, serving it over HTTP, and finding hosts on a LAN as _graphql._tcp over mDNS.",
   "keywords": [
     "graphql",
