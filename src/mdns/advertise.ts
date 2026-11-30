@@ -46,13 +46,13 @@ export interface AdvertiseGraphqlOptions {
  * @param [overrides] - mDNS settings to change.
  * @returns The advertisement, to stop on shutdown.
  * @throws {@link AdvertiseError} If the announcement does not go out in time or the socket fails first.
- * @throws If bonjour-service is not installed.
+ * @throws If a path is not absolute, or bonjour-service is not installed.
  *
  * @remarks
  * It shares the process's one mDNS responder with mcp-discovery's `advertise`, so an app can announce its MCP
  * endpoint and its GraphQL API together, even under the same instance name, and stop either one alone.
  */
-export function advertiseGraphql(
+export async function advertiseGraphql(
   options: AdvertiseGraphqlOptions,
   overrides: Partial<MdnsSettings> = {},
 ): Promise<Advertisement> {

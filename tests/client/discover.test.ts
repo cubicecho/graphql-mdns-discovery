@@ -44,6 +44,11 @@ describe('discoverGraphql', () => {
     expect(failures[0]?.error).toBeInstanceOf(InvalidDocumentError);
   });
 
+  it('rejects, rather than throwing, when the origin is not a URL', async () => {
+    const found = discoverGraphql('not a url');
+    await expect(found).rejects.toThrow(TypeError);
+  });
+
   it('throws when the document itself cannot be read', async () => {
     const { origin } = await serveJson({ specVersion: '2.0', services: [] });
     await expect(discoverGraphql(origin)).rejects.toThrow(InvalidDocumentError);
