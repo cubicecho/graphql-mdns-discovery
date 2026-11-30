@@ -1,3 +1,4 @@
+import { InvalidDocumentError } from '@cubicecho/discovery-core';
 import { describe, expect, it } from 'vitest';
 import type { GraphqlDiscovery } from '../../src/client/discover.ts';
 import { createGraphqlService, graphqlServiceConnection } from '../../src/document/graphql-services.ts';
@@ -34,5 +35,38 @@ describe('createGraphqlServiceTracker', () => {
       'up Ethos on nas/io.github.cubicecho.ethos.nas/api http://10.0.0.2:3000/graphql',
       'down Ethos on nas/io.github.cubicecho.ethos.nas/api',
     ]);
+  });
+
+  it('keeps a service whose entry turns invalid, until it fails three reads in a row', async () => {
+    const host = toGraphqlHost({ name: 'nas', host: 'nas.local', port: 3000, addresses: ['10.0.0.2'], txt: {} });
+    const service = createGraphqlService({ name: 'com.example.nas/api', endpoint: { url: '/graphql' } });
+    const good: GraphqlDiscovery = {
+      documentUrl: host.documentUrl,
+      document: { specVersion: '1.0', services: [service] },
+      services: [{ service, connection: graphqlServiceConnection(service, host.documentUrl) }],
+      failures: [],
+    };
+    const bad: GraphqlDiscovery = {
+      documentUrl: host.documentUrl,
+      document: { specVersion: '1.0', services: ['not an object', { name: service.name }] },
+      services: [],
+      failures: [0, 1].map((index) => ({ index, error: new InvalidDocumentError('bad entry', host.documentUrl) })),
+    };
+    const readings = [good, bad, bad, good, bad, bad, bad];
+    const events: string[] = [];
+    const tracker = createGraphqlServiceTracker(
+      {
+        onUp: ({ key }) => events.push(`up ${key}`),
+        onDown: ({ key }) => events.push(`down ${key}`),
+        onError: () => undefined,
+      },
+      async () => readings.shift() ?? good,
+    );
+    for (const _ of [...readings].slice(1)) {
+      await tracker.hostUp(host);
+    }
+    expect(events).toEqual(['up nas/com.example.nas/api']);
+    await tracker.hostUp(host);
+    expect(events).toEqual(['up nas/com.example.nas/api', 'down nas/com.example.nas/api']);
   });
 });

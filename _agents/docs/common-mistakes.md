@@ -4,7 +4,7 @@ Mistakes in publishing, reading and announcing GraphQL APIs, most of which type-
 
 - Publishing: [auth guard](#mounting-the-middleware-behind-an-auth-guard), [sub-path](#mounting-the-middleware-under-a-sub-path), [fixed URLs](#expecting-a-fixed-public-url), [one bad entry](#publishing-one-invalid-entry), [duplicate names](#giving-two-apis-on-a-host-the-same-name)
 - Reading: [failures](#reading-only-services), [raw URLs](#connecting-with-the-raw-service-urls), [WebSocket scheme](#passing-an-http-subscription-url-to-a-websocket-client)
-- mDNS: [root import](#importing-mdns-functions-from-the-root), [uncaught announcement](#leaving-an-announcement-failure-uncaught), [path in one place](#setting-the-path-in-only-one-place), [mDNS endpoint](#connecting-to-a-hosts-endpointurl), [onUp](#treating-onup-as-new), [throwing handlers](#throwing-in-a-watch-handler), [seeing yourself](#not-expecting-your-own-advertisement), [Docker](#advertising-from-dockers-bridge-network)
+- mDNS: [root import](#importing-mdns-functions-from-the-root), [uncaught announcement](#leaving-an-announcement-failure-uncaught), [path in one place](#setting-the-path-in-only-one-place), [mDNS endpoint](#connecting-to-a-hosts-endpointurl), [onUp](#treating-onup-as-new), [async handlers](#rejecting-from-an-async-watch-handler), [seeing yourself](#not-expecting-your-own-advertisement), [Docker](#advertising-from-dockers-bridge-network)
 
 ## Mounting the middleware behind an auth guard
 
@@ -105,9 +105,9 @@ import { advertiseGraphql, watchGraphqlServices } from '@cubicecho/graphql-mdns-
 
 A watcher calls `onUp` again when an API's entry, connection or address changes. Replace by `key` rather than appending, or a moved API is listed twice.
 
-## Throwing in a watch handler
+## Rejecting from an async watch handler
 
-An error thrown by `onUp` or `onDown` is not sent to `onError`. From a read, it becomes an unhandled rejection, and that host's document is never read again by that watch. Catch inside the handler.
+`watchGraphqlServices` sends an error its `onUp` or `onDown` throws to `onError`, but it doesn't await a promise they return, so a rejected one is unhandled and ends the process. Catch inside the handler.
 
 ## Not expecting your own advertisement
 

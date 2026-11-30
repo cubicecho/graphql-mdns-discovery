@@ -56,7 +56,7 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@cubicecho/discovery-core": "^0.1.0"
+    "@cubicecho/discovery-core": "^1.1.0"
   },
   "peerDependencies": {
     "bonjour-service": ">=1.4",

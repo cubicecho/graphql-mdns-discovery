@@ -75,7 +75,7 @@ process.once('SIGTERM', () => void watch.stop());
 ```
 
 - `key` is `<instance name>/<service name>`. Connect with `connection`, as in [discovering](discovering.md#connection-or-service).
-- `onUp` fires for a new API and again when a known one changes. `onDown` fires when the host leaves or its document stops listing the API.
+- `onUp` fires for a new API and again when a known one changes. `onDown` fires when the host leaves, its document stops listing the API, or the API's entry is invalid `entryFailureLimit` reads in a row (`MDNS_DEFAULTS`).
 - A document that can't be read, and each bad entry in one, goes to `onError`, or out as a process warning when there is no `onError`. While a document can't be read, the APIs already known from it stay known.
 - Documents are re-read every `refreshMs` (`MDNS_DEFAULTS`); `watch.refresh()` re-reads them now. `watch.services()` lists what is known.
 - `stop()` does not call `onDown`.
