@@ -42,6 +42,21 @@ export interface GraphqlServiceWatch {
 }
 
 /**
+ * The names of the services a read could not use, as far as their entries still carry one.
+ *
+ * @param discovery - The read.
+ * @returns The names.
+ */
+function failedServiceNames(discovery: GraphqlDiscovery): Set<unknown> {
+  return new Set(
+    discovery.failures.flatMap(({ index }) => {
+      const entry: unknown = discovery.document.services[index];
+      return typeof entry === 'object' && entry !== null && 'name' in entry ? [entry.name] : [];
+    }),
+  );
+}
+
+/**
  * How the entry tracker reads a GraphQL host: its document's services, keyed `<instance>/<service name>`.
  *
  * @param readDocument - Reads a host's document.
@@ -51,6 +66,7 @@ export function graphqlServiceSource(readDocument: GraphqlDocumentReader): Entry
   return {
     readHost: async (host) => {
       const discovery = await readDocument(host.documentUrl);
+      const failedNames = failedServiceNames(discovery);
       return {
         entries: discovery.services.map(({ service, connection }) => ({
           key: `${host.name}/${service.name}`,
@@ -59,6 +75,7 @@ export function graphqlServiceSource(readDocument: GraphqlDocumentReader): Entry
           connection,
         })),
         failures: discovery.failures.map((failure) => failure.error),
+        isFailed: ({ service }) => failedNames.has(service.name),
       };
     },
     keyOf: (entry) => entry.key,
@@ -71,13 +88,15 @@ export function graphqlServiceSource(readDocument: GraphqlDocumentReader): Entry
  *
  * @param handlers - Told about services coming, changing and going, and about errors.
  * @param readDocument - Reads a host's document.
+ * @param [overrides] - mDNS settings to change; `entryFailureLimit` is how many failed reads in a row a service survives.
  * @returns The tracker.
  */
 export function createGraphqlServiceTracker(
   handlers: GraphqlServiceWatchHandlers,
   readDocument: GraphqlDocumentReader,
+  overrides: Partial<MdnsSettings> = {},
 ): EntryTracker<GraphqlHost, LanGraphqlService> {
-  return createEntryTracker(handlers, graphqlServiceSource(readDocument));
+  return createEntryTracker(handlers, graphqlServiceSource(readDocument), overrides);
 }
 
 /**
