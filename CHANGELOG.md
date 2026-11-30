@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/cubicecho/graphql-mdns-discovery/compare/v1.1.0...v1.2.0) (2026-11-30)
+
+
+### Features
+
+* keep an API known while its entry is invalid ([d3fcec1](https://github.com/cubicecho/graphql-mdns-discovery/commit/d3fcec15b83d0fb20673d03a60a4f98def6eb7a8))
+
 # [1.1.0](https://github.com/cubicecho/graphql-mdns-discovery/compare/v1.0.0...v1.1.0) (2026-11-30)
 
 
