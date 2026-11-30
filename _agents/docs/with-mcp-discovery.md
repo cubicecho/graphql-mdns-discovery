@@ -55,5 +55,5 @@ app.listen(port, '0.0.0.0', async (error) => {
 - Mount both middlewares, in either order. Each answers only its own paths and passes the rest on.
 - Advertise both, even under the same instance name and port. Each watcher sees only its own service type.
 - Stop either one alone. The other stays resolvable, because the shared responder puts back the host's address records.
-- Import from both without aliasing. The only names both export come from `@cubicecho/discovery-core` (the errors, `hostSlug`, the defaults). They are the same objects, so `instanceof` works across the two.
+- Import from both without aliasing. The only names both export come from `@cubicecho/discovery-core` (the errors, `hostSlug`, the defaults). They are the same objects, so `instanceof` works across the two, as long as npm installs one copy of discovery-core (`npm ls @cubicecho/discovery-core`).
 - Give each its own setting in the app, such as `MCP_MDNS` and `GRAPHQL_MDNS`. Neither package reads the environment.
