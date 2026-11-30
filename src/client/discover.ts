@@ -101,7 +101,7 @@ export async function discoverGraphqlDocument(
  * @throws {@link DocumentFetchError} If the document itself could not be fetched.
  * @throws {@link InvalidDocumentError} If it is not a 1.x document.
  */
-export function discoverGraphql(
+export async function discoverGraphql(
   origin: string,
   overrides: Partial<FetchSettings> = {},
   options: FetchOptions = {},

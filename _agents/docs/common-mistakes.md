@@ -91,7 +91,7 @@ import { advertiseGraphql, watchGraphqlServices } from '@cubicecho/graphql-mdns-
 
 ## Leaving an announcement failure uncaught
 
-`advertiseGraphql` rejects when the name is taken or multicast is blocked. In an async `listen` callback nothing catches that, and Node ends the process on the unhandled rejection. It also throws an invalid path before it returns a promise, so use `try`/`await`, not `.catch()`. In a server, [`createGraphqlAdvertiser`](mdns.md#advertise-a-host) logs either one and carries on.
+`advertiseGraphql` rejects when the name is taken, a path isn't absolute, or multicast is blocked. In an async `listen` callback nothing catches that, and Node ends the process on the unhandled rejection. In a server, [`createGraphqlAdvertiser`](mdns.md#advertise-a-host) logs any of these and carries on.
 
 ## Setting the path in only one place
 
