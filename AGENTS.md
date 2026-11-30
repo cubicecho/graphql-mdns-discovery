@@ -18,8 +18,8 @@
 Node >= 22, ESM, `zod` and the optional `bonjour-service` as peer dependencies. Built on
 `@cubicecho/discovery-core`.
 
-**Read [`SPECS.md`](SPECS.md) before changing behaviour.** It has the locked decisions, the coexistence table
-and the work list.
+**Read [`_agents/specs.md`](_agents/specs.md) before changing behaviour.** It has the locked decisions, the
+coexistence table and the work list.
 
 The generic rules (TypeScript, Biome, doc comments, commits and releases) are in the `cubicecho_typescript`
 skill, the code rules are in the `coding-standards` skill, and the docs rules are in the
@@ -55,8 +55,8 @@ test, is skipped when `CI=true`.
 ## Ask first
 
 - A new dependency or entry point, or a breaking change to an export.
-- A change to a locked decision in `SPECS.md` (the document's path, its media type, the TXT layout, the service
-  type), or moving that file.
+- A change to a locked decision in `_agents/specs.md` (the document's path, its media type, the TXT layout, the
+  service type).
 
 ## Never
 
