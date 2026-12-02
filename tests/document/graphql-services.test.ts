@@ -3,17 +3,20 @@ import { describe, expect, it } from 'vitest';
 import {
   createGraphqlService,
   createGraphqlServicesDocument,
+  GRAPHQL_SERVICES_SPEC_VERSION,
+  GraphqlMethod,
   graphqlServiceConnection,
   parseGraphqlServicesDocument,
   parseGraphqlServicesEnvelope,
+  SubscriptionProtocol,
 } from '../../src/document/graphql-services.ts';
 
 const api = {
   name: 'io.github.cubicecho.ethos.nas/api',
   title: 'Ethos',
   version: '2.1.0',
-  endpoint: { url: 'http://192.168.1.20:3000/graphql', methods: ['POST' as const] },
-  subscriptions: { url: '/graphql/ws', protocol: 'graphql-ws' as const },
+  endpoint: { url: 'http://192.168.1.20:3000/graphql', methods: [GraphqlMethod.Post] },
+  subscriptions: { url: '/graphql/ws', protocol: SubscriptionProtocol.GraphqlWs },
   headers: [
     { name: 'Authorization', isRequired: true, isSecret: true },
     { name: 'X-Trace', isRequired: false },
@@ -23,9 +26,9 @@ const api = {
 };
 
 describe('the GraphQL services document', () => {
-  it('builds a 1.0 document and keeps fields it does not know', () => {
+  it('builds a current document and keeps fields it does not know', () => {
     const document = createGraphqlServicesDocument([{ ...api, 'x-extra': 1 }]);
-    expect(document.specVersion).toBe('1.0');
+    expect(document.specVersion).toBe(GRAPHQL_SERVICES_SPEC_VERSION);
     expect(document.services[0]).toMatchObject({ name: api.name, 'x-extra': 1 });
   });
 
@@ -48,7 +51,7 @@ describe('the GraphQL services document', () => {
     const service = createGraphqlService(api);
     expect(graphqlServiceConnection(service, 'http://nas.local:3000/.well-known/graphql-services.json')).toEqual({
       url: 'http://192.168.1.20:3000/graphql',
-      subscriptions: { url: 'http://nas.local:3000/graphql/ws', protocol: 'graphql-ws' },
+      subscriptions: { url: 'http://nas.local:3000/graphql/ws', protocol: SubscriptionProtocol.GraphqlWs },
       schemaUrl: 'http://nas.local:3000/graphql/schema.graphql',
       requiredHeaders: ['Authorization'],
     });

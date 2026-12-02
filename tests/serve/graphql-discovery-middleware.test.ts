@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { GRAPHQL_SERVICES_MEDIA_TYPE, GRAPHQL_SERVICES_WELL_KNOWN_PATH } from '../../src/core/consts.ts';
+import { SubscriptionProtocol } from '../../src/document/graphql-services.ts';
 import { graphqlDiscoveryMiddleware } from '../../src/serve/graphql-discovery-middleware.ts';
 import { startServer, type TestServer } from '../helpers.ts';
 
@@ -11,8 +12,13 @@ afterEach(async () => {
   server = undefined;
 });
 
-/** A server whose only route is the middleware; anything it passes on is a 404. */
-async function serve(middleware: ReturnType<typeof graphqlDiscoveryMiddleware>) {
+/**
+ * Starts a server whose only route is the middleware; anything it passes on is a 404.
+ *
+ * @param middleware - The middleware under test.
+ * @returns The server.
+ */
+async function serve(middleware: ReturnType<typeof graphqlDiscoveryMiddleware>): Promise<TestServer> {
   server = await startServer((request, response) => {
     middleware(request, response, (error) => {
       response.writeHead(error ? 500 : 404);
@@ -31,7 +37,7 @@ describe('graphqlDiscoveryMiddleware', () => {
           path: '/admin/graphql',
           service: ({ origin: base }) => ({
             name: 'io.github.cubicecho.test/admin',
-            subscriptions: { url: `${base}/admin/ws`, protocol: 'graphql-sse' },
+            subscriptions: { url: `${base}/admin/ws`, protocol: SubscriptionProtocol.GraphqlSse },
           }),
         },
       ]),
@@ -45,7 +51,7 @@ describe('graphqlDiscoveryMiddleware', () => {
       {
         name: 'io.github.cubicecho.test/admin',
         endpoint: { url: `${origin}/admin/graphql` },
-        subscriptions: { url: `${origin}/admin/ws`, protocol: 'graphql-sse' },
+        subscriptions: { url: `${origin}/admin/ws`, protocol: SubscriptionProtocol.GraphqlSse },
       },
     ]);
   });

@@ -2,6 +2,7 @@ import { DocumentFetchError, InvalidDocumentError } from '@cubicecho/discovery-c
 import { afterEach, describe, expect, it } from 'vitest';
 import { discoverGraphql } from '../../src/client/discover.ts';
 import { GRAPHQL_SERVICES_MEDIA_TYPE } from '../../src/core/consts.ts';
+import { GRAPHQL_SERVICES_SPEC_VERSION } from '../../src/document/graphql-services.ts';
 import { startServer, type TestServer } from '../helpers.ts';
 
 let server: TestServer | undefined;
@@ -11,8 +12,13 @@ afterEach(async () => {
   server = undefined;
 });
 
-/** A server that answers every request with this JSON, recording the Accept header. */
-async function serveJson(body: unknown) {
+/**
+ * Starts a server that answers every request with this JSON, recording the Accept header.
+ *
+ * @param body - What to answer with.
+ * @returns The server's origin, and the Accept header of the last request.
+ */
+async function serveJson(body: unknown): Promise<{ origin: string; seen: { accept?: string } }> {
   const seen: { accept?: string } = {};
   server = await startServer((request, response) => {
     seen.accept = request.headers.accept;
@@ -24,7 +30,7 @@ async function serveJson(body: unknown) {
 describe('discoverGraphql', () => {
   it('reads the services, and reports a bad entry without failing the rest', async () => {
     const { origin, seen } = await serveJson({
-      specVersion: '1.0',
+      specVersion: GRAPHQL_SERVICES_SPEC_VERSION,
       services: [
         {
           name: 'io.github.cubicecho.test/api',
