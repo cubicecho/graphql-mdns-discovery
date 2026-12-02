@@ -128,6 +128,17 @@ export type GraphqlServicesEnvelope = z.infer<typeof graphqlServicesDocumentSche
 export type GraphqlServicesDocument = Omit<GraphqlServicesEnvelope, 'services'> & { services: GraphqlService[] };
 
 /**
+ * Where one entry of a document came from, for a message.
+ *
+ * @param source - Where the document came from.
+ * @param index - The entry's position in `services`.
+ * @returns The source with the entry's position, e.g. `http://nas.local/… services[2]`.
+ */
+export function serviceEntrySource(source: string, index: number): string {
+  return `${source} services[${index}]`;
+}
+
+/**
  * Validates one service from a document.
  *
  * @param value - The parsed JSON.
@@ -162,7 +173,7 @@ export function parseGraphqlServicesEnvelope(value: unknown, source: string): Gr
 export function parseGraphqlServicesDocument(value: unknown, source: string): GraphqlServicesDocument {
   const envelope = parseGraphqlServicesEnvelope(value, source);
   const services = envelope.services.map((service, index) =>
-    parseGraphqlService(service, `${source} services[${index}]`),
+    parseGraphqlService(service, serviceEntrySource(source, index)),
   );
   return { ...envelope, services };
 }
@@ -233,8 +244,6 @@ export function graphqlServiceConnection(service: GraphqlService, documentUrl: s
       ? { url: resolveUrl(subscriptions.url, documentUrl), protocol: subscriptions.protocol }
       : null,
     schemaUrl: service.schemaUrl === undefined ? null : resolveUrl(service.schemaUrl, documentUrl),
-    requiredHeaders: (service.headers ?? [])
-      .filter((header) => header.isRequired === true)
-      .map((header) => header.name),
+    requiredHeaders: (service.headers ?? []).filter((header) => header.isRequired).map((header) => header.name),
   };
 }

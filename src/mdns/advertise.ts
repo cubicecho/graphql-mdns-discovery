@@ -62,12 +62,11 @@ export async function advertiseGraphql(
     path = DEFAULT_GRAPHQL_PATH,
     documentPath = GRAPHQL_SERVICES_WELL_KNOWN_PATH,
     tls = false,
+    host,
+    onError,
   } = options;
   const txt = buildGraphqlTxtRecord({ path, documentPath, tls });
-  return advertiseService(
-    { type: GRAPHQL_SERVICE_TYPE, name, port, txt, host: options.host, onError: options.onError },
-    overrides,
-  );
+  return advertiseService({ type: GRAPHQL_SERVICE_TYPE, name, port, txt, host, onError }, overrides);
 }
 
 /** What a GraphQL advertiser needs from its host; `start` is `advertiseGraphql` unless replaced. */

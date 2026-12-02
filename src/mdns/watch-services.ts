@@ -51,7 +51,8 @@ function failedServiceNames(discovery: GraphqlDiscovery): Set<unknown> {
   return new Set(
     discovery.failures.flatMap(({ index }) => {
       const entry: unknown = discovery.document.services[index];
-      return typeof entry === 'object' && entry !== null && 'name' in entry ? [entry.name] : [];
+      const hasName = typeof entry === 'object' && entry !== null && 'name' in entry;
+      return hasName ? [entry.name] : [];
     }),
   );
 }
