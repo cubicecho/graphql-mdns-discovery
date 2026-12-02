@@ -59,7 +59,7 @@ export function buildGraphqlTxtRecord(record: GraphqlTxtRecord): Record<string, 
  * Reads a `_graphql._tcp` TXT record from the network, falling back to defaults for missing or unsafe values.
  *
  * @param txt - The decoded record, or undefined when the service had none.
- * @returns Where the endpoint and document are; `/graphql` and the well-known document when unstated.
+ * @returns Where the endpoint and document are; `DEFAULT_GRAPHQL_PATH` and the well-known path when unstated.
  */
 export function parseGraphqlTxtRecord(txt: Readonly<Record<string, unknown>> | undefined): GraphqlTxtRecord {
   return {

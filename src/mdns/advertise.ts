@@ -31,7 +31,11 @@ export interface AdvertiseGraphqlOptions {
    * @defaultValue `GRAPHQL_SERVICES_WELL_KNOWN_PATH`
    */
   documentPath?: string;
-  /** The host speaks HTTPS. */
+  /**
+   * The host speaks HTTPS.
+   *
+   * @defaultValue `false`
+   */
   tls?: boolean;
   /** The mDNS hostname to advertise; the machine's own name plus `.local` when unset. */
   host?: string;
@@ -80,10 +84,13 @@ export interface GraphqlAdvertiserDeps extends Omit<AdvertiserDeps<AdvertiseGrap
 }
 
 /**
- * A GraphQL advertiser that follows a setting which can change while the process runs; announces nothing until the first `sync`.
+ * A GraphQL advertiser that follows a setting which can change while the process runs.
  *
  * @param deps - The setting, what to announce, the log and optionally the announcer.
  * @returns The advertiser: call `sync()` after each change and `close()` on shutdown.
+ *
+ * @remarks
+ * It announces nothing until the first `sync`.
  */
 export function createGraphqlAdvertiser(deps: GraphqlAdvertiserDeps): Advertiser {
   return createAdvertiser({ ...deps, start: deps.start ?? ((options) => advertiseGraphql(options)) });

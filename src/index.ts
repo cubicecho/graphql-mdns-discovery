@@ -1,15 +1,10 @@
 /**
  * Advertise and discover GraphQL APIs.
  *
- * A host lists its GraphQL APIs in a public document at `/.well-known/graphql-services.json`, giving each
- * one's endpoint, subscription transport, SDL location and the headers a client must supply (never their
- * values). This package builds, validates and serves that document, and on the client side reads it, bounded
- * in time and size, with each entry checked on its own. LAN advertising and browsing as `_graphql._tcp` is the
- * separate `@cubicecho/graphql-mdns-discovery/mdns` export.
- *
- * It is built on `@cubicecho/discovery-core`, as `@cubicecho/mcp-discovery` is, so an app can use both: they
- * serve different paths, advertise different service types, share one mDNS responder, and export different
- * names. The shared errors and defaults are re-exported here.
+ * A host lists its GraphQL APIs in a public document at `/.well-known/graphql-services.json`; this package
+ * builds, serves and reads it, and `@cubicecho/graphql-mdns-discovery/mdns` finds hosts on a LAN. It shares
+ * `@cubicecho/discovery-core` with `@cubicecho/mcp-discovery`, so an app can use both, and re-exports the
+ * shared errors and defaults.
  */
 
 export {
