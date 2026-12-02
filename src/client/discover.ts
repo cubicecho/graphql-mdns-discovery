@@ -11,6 +11,7 @@ import {
   graphqlServiceConnection,
   parseGraphqlService,
   parseGraphqlServicesEnvelope,
+  serviceEntrySource,
 } from '../document/graphql-services.ts';
 
 /** A service found in a document, with how to reach it. */
@@ -76,18 +77,18 @@ export async function discoverGraphqlDocument(
   const document = await fetchGraphqlServicesDocument(documentUrl, overrides, options);
   const services: DiscoveredGraphqlService[] = [];
   const failures: GraphqlDiscoveryFailure[] = [];
-  document.services.forEach((entry, index) => {
+  for (const [index, entry] of document.services.entries()) {
     try {
-      const service = parseGraphqlService(entry, `${documentUrl} services[${index}]`);
+      const service = parseGraphqlService(entry, serviceEntrySource(documentUrl, index));
       services.push({ service, connection: graphqlServiceConnection(service, documentUrl) });
     } catch (error) {
       if (error instanceof DiscoveryError) {
         failures.push({ index, error });
-        return;
+        continue;
       }
       throw error;
     }
-  });
+  }
   return { documentUrl, document, services, failures };
 }
 

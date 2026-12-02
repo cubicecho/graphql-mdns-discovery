@@ -83,8 +83,8 @@ export function graphqlDiscoveryMiddleware(
   overrides: Partial<ServeSettings> = {},
 ): DocumentMiddleware {
   return answeringMiddleware(async (request, response) => {
-    const isDocument = requestPath(request) === GRAPHQL_SERVICES_WELL_KNOWN_PATH;
-    if (isDocument === false) {
+    const isOtherRequest = requestPath(request) !== GRAPHQL_SERVICES_WELL_KNOWN_PATH;
+    if (isOtherRequest) {
       return false;
     }
     writeDocument(request, response, await documentFor(apis, request), GRAPHQL_SERVICES_MEDIA_TYPE, overrides);

@@ -15,8 +15,10 @@ export const GRAPHQL_SERVICES_SPEC_VERSION = '1.0';
 /** The `specVersion` major this package reads; any minor is accepted. */
 const SUPPORTED_MAJOR = 1;
 
-/** The shortest and longest service name. */
+/** The shortest service name, in characters. */
 const NAME_MIN_LENGTH = 3;
+
+/** The longest service name, in characters. */
 const NAME_MAX_LENGTH = 200;
 
 /** The longest title. */
@@ -87,9 +89,12 @@ export const graphqlServiceSchema = z.looseObject({
     .regex(NAME_PATTERN, 'Must be reverse-DNS with one slash, e.g. com.example/api'),
   title: z.string().max(TITLE_MAX_LENGTH).optional(),
   description: z.string().max(DESCRIPTION_MAX_LENGTH).optional(),
+  /** The API's own version, not the document's `specVersion`. */
   version: z.string().min(1).optional(),
   endpoint: graphqlEndpointSchema,
+  /** Absent when the service offers no subscriptions. */
   subscriptions: graphqlSubscriptionsSchema.optional(),
+  /** Headers a client sends with every request, without their values. */
   headers: z.array(graphqlHeaderSchema).optional(),
   /** Whether the endpoint answers introspection queries. */
   introspection: z.boolean().optional(),
@@ -128,6 +133,17 @@ export type GraphqlServicesEnvelope = z.infer<typeof graphqlServicesDocumentSche
 export type GraphqlServicesDocument = Omit<GraphqlServicesEnvelope, 'services'> & { services: GraphqlService[] };
 
 /**
+ * Where one entry of a document came from, for a message.
+ *
+ * @param source - Where the document came from.
+ * @param index - The entry's position in `services`.
+ * @returns The source with the entry's position, e.g. `http://nas.local/… services[2]`.
+ */
+export function serviceEntrySource(source: string, index: number): string {
+  return `${source} services[${index}]`;
+}
+
+/**
  * Validates one service from a document.
  *
  * @param value - The parsed JSON.
@@ -162,7 +178,7 @@ export function parseGraphqlServicesEnvelope(value: unknown, source: string): Gr
 export function parseGraphqlServicesDocument(value: unknown, source: string): GraphqlServicesDocument {
   const envelope = parseGraphqlServicesEnvelope(value, source);
   const services = envelope.services.map((service, index) =>
-    parseGraphqlService(service, `${source} services[${index}]`),
+    parseGraphqlService(service, serviceEntrySource(source, index)),
   );
   return { ...envelope, services };
 }
@@ -233,8 +249,6 @@ export function graphqlServiceConnection(service: GraphqlService, documentUrl: s
       ? { url: resolveUrl(subscriptions.url, documentUrl), protocol: subscriptions.protocol }
       : null,
     schemaUrl: service.schemaUrl === undefined ? null : resolveUrl(service.schemaUrl, documentUrl),
-    requiredHeaders: (service.headers ?? [])
-      .filter((header) => header.isRequired === true)
-      .map((header) => header.name),
+    requiredHeaders: (service.headers ?? []).filter((header) => header.isRequired).map((header) => header.name),
   };
 }

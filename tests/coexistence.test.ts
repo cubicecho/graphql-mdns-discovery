@@ -16,13 +16,18 @@ import { advertiseGraphql } from '../src/mdns/advertise.ts';
 import { type LanGraphqlService, watchGraphqlServices } from '../src/mdns/watch-services.ts';
 import * as graphqlMdns from '../src/mdns.ts';
 import { graphqlDiscoveryMiddleware } from '../src/serve/graphql-discovery-middleware.ts';
-import { deferred, startServer } from './helpers.ts';
+import { deferred, startServer, type TestServer } from './helpers.ts';
 
 // Real multicast on this machine's network. Hosted CI runners don't reliably route it, so that part runs locally only.
 const isCi = process.env.CI === 'true';
 
-/** Both packages' middlewares, chained in the order given, with a 404 behind them. */
-function app(order: 'mcp-first' | 'graphql-first') {
+/**
+ * Starts a LAN-reachable server with both packages' middlewares, chained in the order given, and a 404 behind them.
+ *
+ * @param order - Which middleware answers first.
+ * @returns The server.
+ */
+function app(order: 'mcp-first' | 'graphql-first'): Promise<TestServer> {
   const mcp = discoveryMiddleware(() => [
     {
       path: '/mcp',
@@ -95,7 +100,11 @@ describe('beside @cubicecho/mcp-discovery', () => {
             mcpUp.resolve(found);
           }
         },
-        onDown: (found) => found.host.name === name && mcpGone.push(found.key),
+        onDown: (found) => {
+          if (found.host.name === name) {
+            mcpGone.push(found.key);
+          }
+        },
       });
       const graphqlWatch = await watchGraphqlServices({
         onUp: (found) => {
@@ -103,7 +112,11 @@ describe('beside @cubicecho/mcp-discovery', () => {
             graphqlUp.resolve(found);
           }
         },
-        onDown: (found) => found.host.name === name && graphqlDown.resolve(found),
+        onDown: (found) => {
+          if (found.host.name === name) {
+            graphqlDown.resolve(found);
+          }
+        },
       });
       try {
         const mcpAd = await advertiseMcp({ name, port });
